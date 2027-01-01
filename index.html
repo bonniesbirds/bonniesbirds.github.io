@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bonnie's Birds</title>
+<meta name="claude:search" content="A one-screen tree that fills with 20 illustrated songbirds, one tap at a time. Snow melts and blossoms open as each branch fills, with a card about every bird, a celebration at each full branch, and notes from family underneath.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.json" id="mf">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bonnie's Birds">
+<meta name="theme-color" content="#a9d3e8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#22303c;--soft:#50606b;--coral:#d9483b;--grass:#6fae4e;--blue:#1f57c3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background:var(--grass);font:700 18px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+h1,h2,.n{font-family:Caprasimo,Georgia,serif;font-weight:400}
+[hidden]{display:none!important}
+.scene{position:relative;background:linear-gradient(#a9d3e8,#dcecf1 70%)}
+.warm{position:absolute;inset:0;background:linear-gradient(#7cc6ef,#fbe8c0 72%);transition:opacity 1.2s}
+.in{position:relative;max-width:500px;margin:0 auto}
+header{text-align:center;padding:18px 0 0}
+h1{margin:0;font-size:clamp(28px,8.8vw,44px);line-height:1.1;white-space:nowrap}
+.count{margin:4px 0 0;font-size:20px;font-weight:900}
+.note{margin:0;font-size:17px;color:#33434f}
+.bell{position:absolute;top:14px;right:12px;width:50px;height:50px;border-radius:50%;border:3px solid var(--ink);background:#fff;display:grid;place-items:center;padding:0;z-index:3}
+.bell svg{width:26px}.bell.on{background:#ffd154}
+.tree{position:relative;aspect-ratio:390/530}
+.tree>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.spot{position:absolute;width:18.5%;aspect-ratio:1;transform:translate(-50%,-94%);border:0;background:none;padding:0;display:grid;place-items:center}
+.spot svg{width:100%;height:100%;overflow:visible;filter:none}
+.egg{width:68%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.72);border:2px dashed #6b7c88;color:#465560;font-size:18px;font-weight:900}
+.todo{cursor:default}
+.next .egg{width:88%;background:#fff;border:4px solid var(--coral);color:var(--ink);font-size:22px;animation:pulse 1.7s ease-in-out infinite}
+.next em{position:absolute;bottom:-5px;background:var(--coral);color:#fff;font:900 13px/1 Nunito,sans-serif;padding:5px 10px;border-radius:99px}
+.land svg{animation:land .9s cubic-bezier(.3,1.3,.5,1)}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(217,72,59,.25)}}
+@keyframes land{0%{transform:translate(90px,-160px) rotate(-18deg);opacity:0}35%{opacity:1}}
+@keyframes pop{0%{transform:scale(.85);opacity:0}}
+.fade{transition:opacity 1.2s}
+.below{background:var(--grass);transition:background 1.2s;padding:10px 16px 40px}
+.hint{text-align:center;margin:0 0 14px;color:#14250b;font-size:17px;font-weight:800}
+.panel{background:#fffdf6;border-radius:22px;padding:18px;margin-bottom:16px}
+.panel h2{margin:0 0 10px;font-size:25px;line-height:1.15}
+.notes{list-style:none;margin:0;padding:0}
+.notes li{padding:11px 0;border-top:2px solid #e8e3d3;overflow-wrap:anywhere}
+.notes li:first-child{border:0;padding-top:2px}
+.notes b{display:block;font-size:15px;color:var(--soft);font-weight:800}
+.empty{margin:0;color:var(--soft)}
+label{display:block;font-size:16px;margin:10px 0 4px}
+input,textarea{width:100%;border:2px solid #7d8b94;border-radius:14px;padding:12px;background:#fff;font-size:18px}
+textarea{min-height:84px;resize:vertical;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{min-height:44px;border:2px solid var(--ink);border-radius:99px;background:#fff;padding:0 14px;font-size:16px}
+.btn{display:block;width:100%;min-height:58px;margin-top:14px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:20px;font-weight:900}
+.btn[disabled]{opacity:.6}
+.btn.alt{background:none;color:var(--ink);text-decoration:underline;min-height:48px;font-size:17px;margin-top:4px}
+.veil{position:fixed;inset:0;display:none;place-items:center;padding:18px;background:rgba(24,44,58,.28);z-index:5;overflow:auto}
+.veil.on{display:grid}
+.card{background:#fffdf6;border-radius:26px;padding:22px;max-width:400px;width:100%;text-align:center;animation:pop .3s ease}
+.card h2{margin:6px 0;font-size:30px;line-height:1.1}
+.card p{margin:0 0 8px;font-size:19px}
+.card .pic{width:170px;height:150px;margin:0 auto}
+.card .pic svg{width:100%;height:100%}
+.card .notes{text-align:left;max-height:45vh;overflow:auto;margin-top:10px}
+.flock{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.steps{text-align:left;padding-left:26px;margin:0}.steps li{margin:8px 0}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:var(--ink);color:#fff;padding:8px;font-size:15px}
+.demo button{min-height:44px;border:0;border-radius:10px;background:#fff;color:var(--ink);padding:0 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden><span>Practice copy</span><button id="dview">See family view</button><button id="dreset">Start over</button></div>
+<div id="app" hidden>
+<div class="scene"><div class="warm" id="warm"></div><div class="in">
+  <button class="bell" id="bell" hidden></button>
+  <header><h1>Bonnie's Birds</h1><p class="count" id="count"></p><p class="note" id="note"></p></header>
+  <div class="tree" id="tree"><svg viewBox="0 0 390 530" id="art" aria-hidden="true"></svg><div id="spots"></div></div>
+</div></div>
+<div class="below" id="below"><div class="in">
+  <p class="hint" id="hint"></p>
+  <form class="panel" id="form" hidden>
+    <h2>Send Bonnie a note</h2>
+    <label for="who">Your name</label><input id="who" maxlength="40" autocomplete="name" required>
+    <label for="txt">Your note</label><textarea id="txt" maxlength="280" required></textarea>
+    <div class="chips" id="chips"><button type="button">Thinking of you!</button><button type="button">One more down!</button><button type="button">We love you!</button></div>
+    <button class="btn" id="send">Send note</button>
+  </form>
+  <section class="panel"><h2 id="nh">Notes from family</h2><ul class="notes" id="notes"></ul><p class="empty" id="none"></p></section>
+  <button class="btn" id="share" hidden>Share with family</button>
+</div></div>
+</div>
+<div class="in" id="gate" hidden style="padding:60px 24px;text-align:center"><h1>Bonnie's Birds</h1><p id="gatemsg">Please open this page with the link you were sent.</p></div>
+<div class="veil" id="veil" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
+<canvas id="fx"></canvas>
+<script src="birds.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
