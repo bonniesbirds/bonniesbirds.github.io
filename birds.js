@@ -22,43 +22,77 @@ const BIRDS = [
  {n:'Indigo bunting', t:'Finds its way at night by the stars.', b:'#1f4fd0', f:'#2f74ea', w:'#1b3f9d', h:'#2b3fc4', bars:'#5f9bf5', beak:'c', bc:'#aeb6bd'}
 ];
 let clipN = 0;
-function birdSvg(i, flip, ghost){
-  const s = BIRDS[i], id = 'c' + (++clipN), B = 'M18 62 C22 42 38 32 54 27 C57 11 72 5 83 13 C92 20 91 32 85 42 C83 64 66 78 46 78 C32 78 21 73 18 62Z';
-  const p = (d, f, x) => '<path d="' + d + '" fill="' + f + '" ' + (x || '') + '/>', e = (x, y, a, b, f, k) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + a + '" ry="' + b + '" fill="' + f + '" ' + (k || '') + '/>';
-  const tail = s.tail || s.w;
-  let o = '';
-  o += p('M50 74V90M60 73V90', 'none', 'stroke="#5b4637" stroke-width="2.6" stroke-linecap="round"');
-  o += s.up ? p('M28 62L8 28L18 24L40 54Z', tail) : s.stub ? p('M26 60L10 70L14 77L34 74Z', tail) : s.fork ? p('M28 60L-2 70L10 74L2 84L36 74Z', tail) : p('M28 58L-2 76L5 85L36 75Z', tail);
-  if (s.tip) o += p('M5 72L-2 76L5 85L11 82Z', s.tip);
-  if (s.crest) o += p('M56 26C56 14 52 6 46 1C60 0 74 3 82 12Z', s.crest);
-  const K = {s:'M86 21L96 25L86 29Z', c:'M85 17C92 18 97 22 98 26C93 30 89 32 84 33Z', m:'M86 19L100 25L86 30Z', l:'M86 20L106 25L86 28Z', h:'M87 21L122 23L122 24.5L87 27Z'};
-  o += p(K[s.beak], s.bc);
-  if (s.beak === 'c') o += p('M85 26L97 26', 'none', 'stroke="rgba(0,0,0,.3)" stroke-width="1.3"');
-  o += '<clipPath id="' + id + '"><path d="' + B + '"/></clipPath>' + p(B, s.b) + '<g clip-path="url(#' + id + ')">';
-  o += e(66, 62, 27, 30, s.f);
-  if (s.low) o += e(46, 80, 30, 13, s.low);
-  if (s.h) o += e(74, 21, 21, 17, s.h);
-  if (s.hood) o += e(74, 22, 24, 23, s.hood);
-  if (s.throat) o += e(83, 40, 13, 10, s.throat);
-  if (s.cap) o += p('M50 32C54 24 70 21 94 19L94 0L50 0Z', s.cap);
-  if (s.nape) o += e(60, 17, 6, 5, s.nape);
-  if (s.stripe) o += p('M58 28L90 23L90 27L60 35Z', s.stripe);
-  if (s.brow) o += e(85, 11, 9, 7, s.brow);
-  if (s.bib) o += e(84, 37, 11, 8, s.bib);
-  if (s.mask) o += e(88, 27, 9, 11, s.mask);
-  if (s.mask2) o += p('M64 20L92 20L92 29L70 27Z', s.mask2);
-  if (s.collar) o += p('M58 28C64 42 76 46 88 38', 'none', 'stroke="' + s.collar + '" stroke-width="4"');
-  if (s.rose) o += p('M70 42L92 42L74 64Z', s.rose);
-  if (s.streak) o += p('M66 52l-2 8M74 50l-2 9M62 64l-2 7M71 62l-3 8M79 52l-2 7', 'none', 'stroke="' + s.streak + '" stroke-width="2.4" stroke-linecap="round"');
-  o += e(44, 84, 40, 10, 'rgba(20,30,50,.13)') + '</g>';
-  o += p('M12 70C20 48 40 38 57 45C60 58 46 71 12 70Z', s.w);
-  if (s.bars) o += p('M47 45C50 52 48 59 43 64M38 48C41 54 39 61 35 66', 'none', 'stroke="' + s.bars + '" stroke-width="3" stroke-linecap="round"');
-  if (s.spots) o += [[46,50],[38,54],[44,58],[30,59],[36,64],[24,66]].map(q => e(q[0], q[1], 2.3, 1.8, s.spots)).join('');
-  if (s.bands) o += p('M46 46l4 12M36 50l4 14M26 57l3 11', 'none', 'stroke="' + s.bands + '" stroke-width="2"');
-  if (s.patch) o += e(48, 49, 8, 5.5, s.patch) + p('M42 56C47 57 52 56 55 53', 'none', 'stroke="' + s.patch2 + '" stroke-width="3.4" stroke-linecap="round"');
-  if (s.dot) o += e(25, 67, 4, 2, s.dot);
-  if (s.ring) o += e(76, 21, 5.2, 5.2, s.ring);
-  o += e(76, 21, 4.1, 4.1, '#fff', 'opacity="' + (s.cap || s.hood || s.mask2 || s.b === '#22262b' ? .55 : 0) + '"') + e(76, 21, 3.5, 3.5, '#0e1114') + e(77.3, 19.7, 1.2, 1.2, '#fff');
-  const sc = s.small ? 'translate(10 18) scale(.8)' : '';
-  return '<svg viewBox="0 0 104 92" aria-hidden="true"><g transform="' + (flip ? 'translate(104 0) scale(-1 1) ' : '') + sc + '">' + o + '</g></svg>';
+/* lighten (+) or darken (-) a hex colour */
+function tone(c, a){
+  let h = c.slice(1); if (h.length === 3) h = h.replace(/./g, '$&$&');
+  return '#' + [0, 2, 4].map(i => { const v = parseInt(h.substr(i, 2), 16); return Math.round(a > 0 ? v + (255 - v) * a : v * (1 + a)).toString(16).padStart(2, '0'); }).join('');
+}
+const cache = {};
+function birdSvg(i, flip){
+  flip = !!flip; if (cache[i + (flip ? 'f' : '')]) return cache[i + (flip ? 'f' : '')];
+  const s = BIRDS[i], id = 'b' + (++clipN);
+  /* one continuous outline: round crown, soft nape, full breast, tapering to the tail */
+  const B = 'M85 27C85 15 76 8 66 9C56 10 50 17 47 26C43 35 34 41 27 49C20 57 15 64 13 70C21 75 31 79 43 80C59 81 73 74 79 61C84 50 86 38 85 27Z';
+  const W = 'M52 41C61 46 62 57 53 64C42 71 24 72 7 76C14 68 22 62 28 54C34 46 42 38 52 41Z';
+  const p = (d, f, x) => '<path d="' + d + '" fill="' + f + '" ' + (x || '') + '/>';
+  const l = (d, c, w, x) => p(d, 'none', 'stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + (x || ''));
+  const e = (x, y, a, b, f, k) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + a + '" ry="' + b + '" fill="' + f + '" ' + (k || '') + '/>';
+  const grad = (n, c, a, b) => '<linearGradient id="' + id + n + '" x1=".35" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="' + tone(c, a) + '"/><stop offset=".5" stop-color="' + c + '"/><stop offset="1" stop-color="' + tone(c, b) + '"/></linearGradient>';
+  const u = n => 'url(#' + id + n + ')', soft = 'filter="' + u('s') + '"';
+  const tail = s.tail || s.w, leg = '#6b5040';
+  let o = '<defs>' + grad('b', s.b, .16, -.14) + grad('f', s.f, .18, -.14) + grad('w', s.w, .2, -.16) + grad('t', tail, .08, -.22) +
+    '<filter id="' + id + 's" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter><clipPath id="' + id + 'c"><path d="' + B + '"/></clipPath><clipPath id="' + id + 'k"><path d="' + W + '"/></clipPath></defs>';
+  /* tail feathers */
+  if (s.up) o += p('M24 62C15 52 10 38 11 25C12 21 17 21 19 25C23 37 30 47 38 54Z', u('t')) + l('M15 26C18 40 23 50 30 57', tone(tail, -.3), 1) + l('M12 34l6-2M14 42l7-3M18 49l7-3', tone(tail, -.35), 1.4);
+  else if (s.stub) o += p('M28 62C20 66 12 70 7 75C6 79 11 81 16 80C24 79 31 77 38 74Z', u('t'));
+  else if (s.fork) o += p('M30 60C20 66 7 70-4 71C2 75 8 75 11 75C7 79 4 83 2 87C14 86 27 80 38 73Z', u('t'));
+  else o += p('M30 58C19 65 6 72-3 79C-5 83-2 87 3 86C15 84 28 79 39 73Z', u('t')) + l('M1 82C12 78 22 73 31 67', tone(tail, -.28), 1.1);
+  if (s.tip) o += p('M5 73C2 75-1 77-3 79C-5 83-2 87 3 86C6 85 8 85 10 84C10 79 8 76 5 73Z', s.tip);
+  /* legs and toes */
+  o += l('M49 77C50 81 50 84 49 88M60 76C61 80 61 84 60 88', leg, 2.1) + l('M45 89.5C47 87.5 51 87.5 54 89.5M56 89.5C58 87.5 62 87.5 65 89.5', leg, 2.1);
+  /* crest feathers sweep back */
+  if (s.crest) o += p('M83 18C78 8 66 1 45-5C48 2 50 9 49 16C48 21 46 25 45 30C58 36 76 30 83 18Z', s.crest) + l('M68 9C62 5 57 2 52 0M62 12C58 8 55 6 51 4', tone(s.crest, -.22), 1);
+  /* curved beaks */
+  const K = {s:['M83 22C88 22 92 24 95 26.5C91 28 87 29 83 29Z','M84 26C88 26 91 26.3 94 26.5'], c:['M82 18C88 18 93 22 97 27C93 29.5 89 32 82 33Z','M83 26.500C88 25.800 92 26.400 96 27'], m:['M82 21C89 20 95 22 99 26.5C94 28 88 30 82 30Z','M83 26C89 25.5 94 26 98 26.5'], l:['M83 22C89 22 95 24 100 27C95 28 89 29 83 29Z','M84 26C89 26 95 26.5 99 27'], h:['M83 23C96 22 110 22 122 24C110 24.5 96 26 83 28Z','M84 25.5C98 24 110 23.6 121 24']};
+  o += p(K[s.beak][0], s.bc) + l(K[s.beak][1], tone(s.bc, s.bc < '#5' ? .35 : -.35), .9);
+  /* body and markings, feather-soft edges */
+  o += p(B, u('b')) + '<g clip-path="url(#' + id + 'c)"><g ' + soft + '>';
+  o += p('M84 36C82 40 72 40 66 45C57 52 50 64 36 74C32 82 50 88 66 82C84 74 92 50 84 36Z', u('f'));
+  if (s.low) o += e(40, 80, 27, 9, s.low);
+  if (s.h) o += p('M90 2C70-2 48 8 47 27C52 36 62 40 72 41C80 41 88 38 92 34Z', s.h);
+  if (s.hood) o += p('M90 2C66-2 46 10 42 32C50 42 62 47 74 47C82 46 88 42 92 36Z', s.hood);
+  if (s.throat) o += p('M92 31C84 32 76 33 70 37C72 47 78 53 90 50Z', s.throat);
+  if (s.cap) o += p(s.crest ? 'M92 17C82 17 72 16 64 21C58 25 54 30 46 34L42 0L92 0Z' : 'M92 20C84 20 76 19 68 21C60 24 56 32 44 38L42 0L92 0Z', s.cap);
+  if (s.stripe) o += p('M90 24C80 23 68 24 54 34C56 37 58 38 60 37C70 31 82 29 90 28Z', s.stripe);
+  if (s.nape) o += e(54, 17, 6, 4.5, s.nape, 'transform="rotate(-42 54 17)"');
+  if (s.brow) o += p('M92 2C78 2 66 5 63 11C70 15 80 16 92 20Z', s.brow);
+  if (s.bib) o += p('M92 30C85 31 79 32 75 35C76 42 82 47 92 45Z', s.bib);
+  if (s.mask) o += p('M92 12C85 13 80 15 77 19C75 27 76 37 82 43L92 42Z', s.mask);
+  if (s.mask2) o += p('M92 20C82 17 70 17 60 24C68 28 80 30 92 29Z', s.mask2);
+  if (s.collar) o += l('M52 30C55 40 65 46 76 42C80 40 83 37 86 33', s.collar, 3.2);
+  if (s.rose) o += p('M90 42C82 44 74 45 68 46C70 54 72 60 74 66C80 60 86 54 90 48Z', s.rose);
+  if (s.streak) o += l('M66 52c0 3-1 5-2 7M73 50c0 3-1 5-2 7M60 62c0 3-1 5-3 7M68 62c0 3-1 5-3 7M77 52c0 2-1 4-2 6M54 70c-1 2-2 4-4 5', s.streak, 1.9);
+  o += '</g>';
+  /* breast feather flecks and round shading */
+  o += l('M62 56q2.5 2.5 5 0M70 51q2.5 2.5 5 0M69 60q2.5 2.5 5 0M58 66q2.5 2.5 5 0M66 69q2.5 2 5 0M50 73q2.5 2 5 0', tone(s.f, -.28), 1, 'opacity=".45"');
+  o += l('M54 20q2 2 4 1M58 14q2 2 4 1M51 29q2 2 4 1M57 32q2 2 4 1', '#fff', .9, 'opacity=".22"');
+  o += p('M10 70C28 78 62 80 86 46L92 92L6 92Z', 'rgba(25,30,50,.12)', soft) + e(66, 13, 13, 5, '#fff', 'opacity=".16" ' + soft) + '</g>';
+  /* folded wing: coverts over long flight feathers */
+  const d = tone(s.w, -.34), lt = tone(s.w, .3);
+  o += p(W, 'rgba(20,25,40,.2)', 'transform="translate(.8 2)" ' + soft) + p(W, u('w')) + '<g clip-path="url(#' + id + 'k)">';
+  o += l('M10 76C26 71 42 68 55 58M14 72C27 67 41 63 54 53M20 66C30 62 40 58 50 49', d, 1.2, 'opacity=".75"') + l('M12 74.5C27 69.5 41 66 54.5 56M17 69.5C29 65 41 61 52 51.5', lt, .7, 'opacity=".6"');
+  if (!s.bars && !s.spots) o += l('M36 49q3 4 6.500 1.500M42.500 47q3 4 6.500 1.500M38 55q3 4 6.500 1.500M45 53q3 4 6.500 1.500', d, 1, 'opacity=".55"');
+  if (s.bars) o += l('M50 44C54 48 54 54 50 59', s.bars, 3, soft) + l('M41 47C45 52 44 58 39 63', s.bars, 2.4, soft);
+  if (s.spots) o += [[49,48],[43,50],[47,54],[37,55],[42,59],[33,61],[36,65],[27,67],[22,71]].map(q => e(q[0], q[1], 2.1, 1.3, s.spots, 'transform="rotate(-28 ' + q + ')"')).join('');
+  if (s.bands) o += l('M50 46c3 3 3 6 1 9M44 48c3 4 3 7 0 11M37 52c3 4 2 7 0 11M30 58c2 3 2 6 0 9M23 65c1 2 1 4 0 6', s.bands, 1.5, 'opacity=".8"');
+  if (s.patch) o += e(51, 46, 8, 5.5, s.patch, soft) + l('M43 52C48 55 54 54 58 49', s.patch2, 3, soft);
+  if (s.dot) o += e(24, 70, 3.6, 1.6, s.dot, 'transform="rotate(-18 24 70)"');
+  o += '</g>';
+  /* eye */
+  const dark = s.cap && !s.crest || s.hood || s.mask2 || s.b === '#22262b' || i === 7;
+  if (s.ring) o += e(75, 22, 4.7, 4.7, 'none', 'stroke="' + s.ring + '" stroke-width="1.3" stroke-dasharray="5 2.400"');
+  o += e(75, 22, 4, 4, dark ? '#8b9096' : tone(s.h || s.b, -.3), 'opacity=".55"') + e(75, 22, 3.3, 3.3, '#15100e') + e(76.2, 20.8, 1.1, 1.1, '#fff') + e(74, 23.400, .6, .6, '#fff', 'opacity=".5"');
+  const t = (flip ? 'translate(104 0) scale(-1 1) ' : '') + (s.small ? 'translate(12 20) scale(.78)' : '');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -8 144 102" width="576" height="408"><g' + (t ? ' transform="' + t + '"' : '') + '>' + o + '</g></svg>';
+  return cache[i + (flip ? 'f' : '')] = '<img class="bird" alt="" draggable="false" src="data:image/svg+xml,' + encodeURIComponent(svg) + '">';
 }
