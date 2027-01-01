@@ -48,7 +48,7 @@ function blossom(x, y, k){
 }
 function drawTree(){
   const bark = '#6e4f3a', dark = '#543a2a';
-  let o = '<path d="M-400 492C-200 470 60 476 195 484C330 476 600 470 800 490V532H-400Z" fill="#6fae4e"/><path id="snowg" class="fade" d="M-400 492C-200 470 60 476 195 484C330 476 600 470 800 490V532H-400Z" fill="#f7fbfd"/>';
+  let o = '<path d="M-3000 490H-400C-200 470 60 476 195 484C330 476 600 470 800 490H3400V532H-3000Z" fill="#6fae4e"/><path id="snowg" class="fade" d="M-3000 490H-400C-200 470 60 476 195 484C330 476 600 470 800 490H3400V532H-3000Z" fill="#f7fbfd"/>';
   let snow = '', br = '';
   ROWS.forEach((y, r) => { [-1, 1].forEach(s => {
     const a = 195, b = 195 + s * 187, w = 15 - r * 2;
